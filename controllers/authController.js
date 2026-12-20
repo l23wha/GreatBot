@@ -11,6 +11,10 @@ export async function signup(req,res){
          return res.status(409).json({error:"An account with this email already exists"});
      }
 
+      if(!password){
+          return res.status(401).json({error:"password is required "});
+      }
+
         const passwordHash=await brcypt.hash(password,10);
         const user=await User.create({name,email,passwordHash});
 
@@ -35,12 +39,11 @@ export async function login(req,res){
 
      const user=await User.findOne({email});
 
-     if(await User.exists({email})){
-         return res.status(409).json({error:"An account with this email already exists"});
+     if(!user || !(await brcypt.compare(password,user.passwordHash))){
+         return res.status(401).json({error:"Invalid email and password"});
      }
 
-        const passwordHash=await brcypt.hash(password,10);
-        const user=await User.create({name,email,passwordHash});
+       
 
          const token=jwt.sign({userId:user._id},process.env.JWT_SECRET,{expiresIn:"7d"});
 
@@ -57,11 +60,18 @@ export async function login(req,res){
          });
 }
 // clear the auth cookie and log user out
-export async function logout(req,res){
-    
+export async function logout(_req,res){
+    res.clearCookie('token',{
+        httpOnly:true,
+        secure:process.env.NODE_ENV==="production",
+        sameSite:"lax",
+        path:"/"
+    });
+    res.json({ok:true})
 }
 
 // Return the currently logged-in user's profile
 export async function me(req,res){
-    
+     const {_id:id,name,email,createdAt}=req.user;
+     res.json({user:{id,name,email,createdAt}});
 }

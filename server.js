@@ -3,6 +3,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import "dotenv/config"
 import { errorHandler } from "./data/assets.js";
+import { connectDB } from "./config/db.js";
+import authRouter from "./routes/authRoute.js";
 
 const app=express();
 
@@ -11,8 +13,11 @@ app.use(cors({origin:process.env.CLIENT_URL,credentials:true}));
 app.use(cookieParser());
 app.use(express.json());
 
+
 app.get("/",(_req,res)=>res.send("server is live"));
- app.use(errorHandler());
+app.use("/api/auth",authRouter);
+ app.use(errorHandler);
+ connectDB();
 const port=process.env.PORT||3000;
 
 app.listen(port,()=>{

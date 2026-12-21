@@ -24,7 +24,7 @@ const chatMessageSchema=new mongoose.Schema({
       timestamps:{type:Date,default:Date.now}
 },{_id:true});
 
-const fileRecordSchema=new mongoose.Schema({
+const chatSessionSchema=new mongoose.Schema({
             userId:{type:mongoose.Schema.Types.ObjectId,ref:"User",required:true,index:true},
            
             botId:{type:mongq.Schema.Types.ObjectId,ref:"Bot",default:null},
@@ -32,6 +32,6 @@ const fileRecordSchema=new mongoose.Schema({
             
 },{timestamps:true});
 
-ChatSessionSchema.index({userId:1,botId:1,updatedAt:-1});
+chatSessionSchema.index({userId:1,botId:1,updatedAt:-1});
 
-export const ChatSession=mongoose.model('ChatSession',ChatSessionSchema);
+export const ChatSession=mongoose.model('ChatSession',chatSessionSchema);
